@@ -39,7 +39,9 @@ Based on:
 
 ## Requirements
 - NPM or Yarm Package manager
-- API Key from [IPGeolocation.io](https://ipgeolocation.io)
+- An [IPGeolocation.io](https://ipgeolocation.io) account
+- Paid plan: your site registered as a Request Origin, so the page needs no API key
+- Free plan: a route on your own server that holds the API key
 
 
 ## Installation
@@ -69,7 +71,7 @@ The documentation below corresponds to the available APIs:
 For a detailed comparison of what each plan offers, visit the [Pricing Page](https://ipgeolocation.io/pricing.html).
 
 ## Authentication Setup
-To authenticate API requests, you'll need an API key from [IPGeolocation.io](https://ipgeolocation.io).
+To authenticate API requests, you'll need an [IPGeolocation.io](https://ipgeolocation.io) account. A page on a registered Request Origin (paid plans) needs no API key. On the free plan, your API key stays on your server.
 
 ### How to Get Your API Key
 
@@ -88,6 +90,15 @@ function handleResponse(response) {
 }
 
 _ipgeolocation.getGeolocation(handleResponse);
+```
+
+On the free plan, call a route on your own server instead of the SDK:
+```javascript
+// /api/location is a route on your own server.
+// It adds your API key and the visitor's IP address, then calls https://api.ipgeolocation.io/v3/ipgeo.
+fetch("/api/location")
+    .then((response) => response.json())
+    .then(handleResponse);
 ```
 
 ## IP Geolocation Lookup Examples
