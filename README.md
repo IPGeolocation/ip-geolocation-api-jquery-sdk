@@ -39,7 +39,9 @@ Based on:
 
 ## Requirements
 - NPM or Yarm Package manager
-- API Key from [IPGeolocation.io](https://ipgeolocation.io)
+- An [IPGeolocation.io](https://ipgeolocation.io) account
+- Paid plan: your site registered as a Request Origin, so the page needs no API key
+- Free plan: a route on your own server that holds the API key
 
 
 ## Installation
@@ -48,6 +50,8 @@ Add the following script in your HTML page:
 ```html
 <script src="https://cdn.jsdelivr.net/npm/ip-geolocation-api-jquery-sdk@1.1.4/ipgeolocation.min.js"></script>
 ```
+
+This SDK runs in the browser, so keep your API key out of the page. On a paid plan, add your site as a Request Origin in the dashboard and make the calls below without a key. On the free plan, have the page call a route on your own server, which adds the key and calls the API.
 
 > [!NOTE] 
 > This SDK is compatible with Vanilla JS and doesn't require JQuery as we have dropped the JQuery dependencies from v1.1.2 in this SDK.
@@ -67,7 +71,7 @@ The documentation below corresponds to the available APIs:
 For a detailed comparison of what each plan offers, visit the [Pricing Page](https://ipgeolocation.io/pricing.html).
 
 ## Authentication Setup
-To authenticate API requests, you'll need an API key from [IPGeolocation.io](https://ipgeolocation.io).
+To authenticate API requests, you'll need an [IPGeolocation.io](https://ipgeolocation.io) account. A page on a registered Request Origin (paid plans) needs no API key. On the free plan, your API key stays on your server.
 
 ### How to Get Your API Key
 
@@ -79,13 +83,22 @@ To authenticate API requests, you'll need an API key from [IPGeolocation.io](htt
 <a id="ApiKeyAuth"></a>
 ### ApiKeyAuth
 
-Once you have the key, you can use it as follows:
+Don't pass the key from a web page, because anyone who opens the page can read it. With your site added as a Request Origin (paid plans), call the SDK without a key:
 ```javascript
 function handleResponse(response) {
     console.log(response);
 }
 
-_ipgeolocation.getGeolocation(handleResponse, "YOUR_API_KEY");
+_ipgeolocation.getGeolocation(handleResponse);
+```
+
+On the free plan, call a route on your own server instead of the SDK:
+```javascript
+// /api/location is a route on your own server.
+// It adds your API key and the visitor's IP address, then calls https://api.ipgeolocation.io/v3/ipgeo.
+fetch("/api/location")
+    .then((response) => response.json())
+    .then(handleResponse);
 ```
 
 ## IP Geolocation Lookup Examples
@@ -100,10 +113,7 @@ function handleResponse(response) {
     console.log(response);
 }
 
-// Get geolocation for the calling machine's IP address with an API key (optional, if you're using "Request Origin" feature at IP Geolocation API)
-_ipgeolocation.getGeolocation(handleResponse, "YOUR_API_KEY");
-
-// Don't pass the API key if you're using the "Request Origin" feature at IP Geolocation API
+// Get geolocation for the calling machine's IP address. No API key is passed: the request comes from a site added as a "Request Origin" at IP Geolocation API
 _ipgeolocation.getGeolocation(handleResponse);
 
 // Toggle sessionStorage usage to store API response on client-side. (This is very handy as it will help users to avoid making duplicate API calls for a single visitor.)
@@ -114,28 +124,28 @@ _ipgeolocation.makeAsyncCallsToAPI(false);
 
 // Get geolocation for an IP address "1.1.1.1"
 _ipgeolocation.setIPAddress("1.1.1.1");
-_ipgeolocation.getGeolocation(handleResponse, "YOUR_API_KEY");
+_ipgeolocation.getGeolocation(handleResponse);
 
 // Get geolocation for an IP address "1.1.1.1" in Russian language **
 _ipgeolocation.setLanguage("ru");
 _ipgeolocation.setIPAddress("1.1.1.1");
-_ipgeolocation.getGeolocation(handleResponse, "YOUR_API_KEY");
+_ipgeolocation.getGeolocation(handleResponse);
 
 // Get the specific geolocation fields "country_code2,time_zone,currency" for the calling machine's IP address
 _ipgeolocation.setFields("geo,time_zone,currency");
-_ipgeolocation.getGeolocation(handleResponse, "YOUR_API_KEY");
+_ipgeolocation.getGeolocation(handleResponse);
 
 // Get the specified geolocaiton fields like "country_code2,time_zone,currency" for an IP address "1.1.1.1" and skip the "ip" field in the response
 _ipgeolocation.setFields("geo,time_zone,currency");
 _ipgeolocation.setIPAddress("1.1.1.1");
 _ipgeolocation.setExcludes("country_code2");
-_ipgeolocation.getGeolocation(handleResponse, "YOUR_API_KEY");
+_ipgeolocation.getGeolocation(handleResponse);
 
 // Get geolocation along with hostname, security detail and user-agent detail.
 _ipgeolocation.includeHostname(true);
 _ipgeolocation.includeSecurity(true);
 _ipgeolocation.includeUserAgent(true);
-_ipgeolocation.getGeolocation(handleResponse, "YOUR_API_KEY");
+_ipgeolocation.getGeolocation(handleResponse);
 ```
 ## Time Zone API Lookup Examples
 
@@ -148,10 +158,7 @@ function handleResponse(response) {
     console.log(response);
 }
 
-// Get time zone information for the calling machine's IP address with an API key (optional, if you're using "Request Origin" feature at IP Geolocation API)
-_ipgeolocation.getTimezone(handleResponse, "YOUR_API_KEY");
-
-// Don't pass the API key if you're using the "Request Origin" feature at IP Geolocation API
+// Get time zone information for the calling machine's IP address. No API key is passed: the request comes from a site added as a "Request Origin" at IP Geolocation API
 _ipgeolocation.getTimezone(handleResponse);
 
 // Toggle sessionStorage usage to store API response on client-side. (This is very handy as it will help users to avoid making duplicate API calls for a single visitor.)
@@ -163,19 +170,19 @@ _ipgeolocation.makeAsyncCallsToAPI(false);
 // Get time zone information for an IP address "1.1.1.1" and geolocation information in Italian language **
 _ipgeolocation.setIPAddress("1.1.1.1");
 _ipgeolocation.setLanguage("it");
-_ipgeolocation.getTimezone(handleResponse, "YOUR_API_KEY");
+_ipgeolocation.getTimezone(handleResponse);
 
 // Get time zone infomration for a time zone "America/New_York"
 _ipgeolocation.setTimeZone("America/Los_Angeles");
-_ipgeolocation.getTimezone(handleResponse, "YOUR_API_KEY");
+_ipgeolocation.getTimezone(handleResponse);
 
 // Get time zone information by coordinates of the location
 _ipgeolocation.setCoordinates("31.4816", "74.3551");
-_ipgeolocation.getTimezone(handleResponse, "YOUR_API_KEY");
+_ipgeolocation.getTimezone(handleResponse);
 
 // Get time zone information by location
 _ipgeolocation.setLocation("Amman, Jordan");
-_ipgeolocation.getTimezone(handleResponse, "YOUR_API_KEY");
+_ipgeolocation.getTimezone(handleResponse);
 ```
 
 ## User Agent API Lookup Examples
@@ -196,7 +203,7 @@ _ipgeolocation.enableSessionStorage(true);
 _ipgeolocation.makeAsyncCallsToAPI(false);
 
 // Get User Agent detail.
-_ipgeolocation.getUserAgent(handleResponse, "YOUR_API_KEY");
+_ipgeolocation.getUserAgent(handleResponse);
 ```
 
 ## Practical use case
@@ -217,7 +224,7 @@ Here is a sample code to use IP Geolocation API using JQuery SDK:
     if (!ip || !country_name || !country_code2) {
         _ipgeolocation.makeAsyncCallsToAPI(false);
         _ipgeolocation.setFields("country_name,country_code2");
-        _ipgeolocation.getGeolocation(handleResponse, "YOUR_API_KEY");
+        _ipgeolocation.getGeolocation(handleResponse);
     }
 
     function handleResponse(json) {
